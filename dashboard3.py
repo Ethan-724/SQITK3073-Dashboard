@@ -105,41 +105,181 @@ def apply_custom_theme(bg: str, sidebar: str, accent: str, text: str) -> dict[st
     border = blend_hex(accent, "#FFFFFF", 0.72)
     plot_bg = blend_hex(bg, "#FFFFFF", 0.55)
     secondary = blend_hex(accent, "#FFFFFF", 0.55)
+    muted_text = blend_hex(text, "#FFFFFF", 0.28)
+    soft_hover = blend_hex(accent, "#FFFFFF", 0.90)
     shadow_rgb = hex_to_rgb(heading)
 
     st.markdown(
         f"""
         <style>
-        .stApp {{
+        :root, .stApp {{
+            color-scheme: light;
+        }}
+        .stApp, [data-testid="stAppViewContainer"] {{
             background-color: {bg};
             color: {text};
         }}
-        [data-testid="stSidebar"] {{
-            background-color: {sidebar};
+        /* 顶栏与手机端折叠按钮，消除深色模式黑条 */
+        [data-testid="stHeader"] {{
+            background-color: {bg};
+            border-bottom: 1px solid {border};
         }}
-        h1, h2, h3, [data-testid="stMetricValue"] {{
+        [data-testid="stHeader"] button,
+        [data-testid="stHeader"] a,
+        [data-testid="collapsedControl"] {{
             color: {heading};
         }}
+        .block-container {{
+            padding-top: 2.2rem;
+            padding-bottom: 2.5rem;
+        }}
+        /* 锁住正文、说明和标签颜色，防止深色模式变成白字 */
+        .stApp p, .stApp li, .stApp label,
+        [data-testid="stMarkdownContainer"],
+        [data-testid="stCaptionContainer"],
+        [data-testid="stCaptionContainer"] p,
+        [data-testid="stWidgetLabel"] p {{
+            color: {text};
+        }}
+        h1, h2, h3 {{
+            color: {heading};
+            letter-spacing: -0.015em;
+        }}
+        /* 侧边栏与下拉控件 */
+        [data-testid="stSidebar"] {{
+            background-color: {sidebar};
+            border-right: 1px solid {border};
+        }}
+        [data-testid="stSidebar"] h1,
+        [data-testid="stSidebar"] h2,
+        [data-testid="stSidebar"] h3 {{
+            color: {heading};
+        }}
+        [data-testid="stSidebar"] [data-baseweb="select"] > div {{
+            background-color: #FFFFFF;
+            border-color: {border};
+        }}
+        [data-testid="stSidebar"] [data-baseweb="select"] span,
+        [data-testid="stSidebar"] [data-baseweb="select"] div {{
+            color: {text};
+        }}
+        [data-testid="stSidebar"] [data-baseweb="tag"] {{
+            background-color: {accent};
+        }}
+        [data-testid="stSidebar"] [data-baseweb="tag"] span,
+        [data-testid="stSidebar"] [data-baseweb="tag"] svg {{
+            color: #FFFFFF;
+        }}
+        [data-baseweb="popover"] ul,
+        [data-baseweb="menu"] {{
+            background-color: #FFFFFF;
+            color: {text};
+        }}
+        [data-baseweb="menu"] li {{
+            color: {text};
+        }}
+        [data-baseweb="menu"] li:hover {{
+            background-color: {bg};
+        }}
+        /* 指标卡片美化 + 强制标签高对比可读 */
         [data-testid="stMetric"] {{
             background-color: #FFFFFF;
             border: 1px solid {border};
+            border-top: 3px solid {accent};
             border-radius: 12px;
-            padding: 12px 16px;
-            box-shadow: 0 2px 6px rgba({shadow_rgb[0]}, {shadow_rgb[1]}, {shadow_rgb[2]}, 0.08);
+            padding: 14px 18px;
+            box-shadow: 0 2px 10px rgba({shadow_rgb[0]}, {shadow_rgb[1]}, {shadow_rgb[2]}, 0.06);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            height: 100%;
+        }}
+        [data-testid="stMetric"]:hover {{
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba({shadow_rgb[0]}, {shadow_rgb[1]}, {shadow_rgb[2]}, 0.10);
+        }}
+        [data-testid="stMetricLabel"],
+        [data-testid="stMetricLabel"] *,
+        [data-testid="stMetricLabel"] p {{
+            color: {muted_text} !important;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }}
+        [data-testid="stMetricValue"],
+        [data-testid="stMetricValue"] * {{
+            color: {heading} !important;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }}
+        /* Tabs 美化 + 替换默认红色下划线 */
+        .stTabs [data-baseweb="tab-list"] {{
+            gap: 6px;
+            border-bottom: 1px solid {border};
+            background-color: transparent;
+        }}
+        .stTabs [data-baseweb="tab"] {{
+            background-color: transparent;
+            color: {muted_text};
+            font-weight: 500;
+            padding: 10px 14px;
+            border-radius: 8px 8px 0 0;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }}
+        .stTabs [data-baseweb="tab"] p {{
+            color: inherit !important;
+        }}
+        .stTabs [data-baseweb="tab"]:hover {{
+            color: {heading};
+            background-color: {soft_hover};
         }}
         .stTabs [data-baseweb="tab"][aria-selected="true"] {{
-            color: {heading};
-            border-bottom-color: {accent};
+            color: {heading} !important;
+            font-weight: 700;
+            background-color: rgba(255, 255, 255, 0.6);
         }}
-        .stDownloadButton > button, .stButton > button {{
+        .stTabs [data-baseweb="tab-highlight"] {{
+            background-color: {accent} !important;
+            height: 3px;
+        }}
+        .stTabs [data-baseweb="tab-border"] {{
+            background-color: {border};
+        }}
+        /* 按钮美化 + 锁住白字 */
+        .stDownloadButton > button,
+        .stButton > button {{
             background-color: {accent};
-            color: #FFFFFF;
             border: none;
             border-radius: 8px;
+            box-shadow: 0 2px 6px rgba({shadow_rgb[0]}, {shadow_rgb[1]}, {shadow_rgb[2]}, 0.16);
+            transition: background-color 0.15s ease, transform 0.15s ease;
         }}
-        .stDownloadButton > button:hover, .stButton > button:hover {{
+        .stDownloadButton > button,
+        .stDownloadButton > button *,
+        .stButton > button,
+        .stButton > button * {{
+            color: #FFFFFF !important;
+        }}
+        .stDownloadButton > button:hover,
+        .stButton > button:hover {{
             background-color: {accent_hover};
-            color: #FFFFFF;
+            transform: translateY(-1px);
+        }}
+        /* 手机端间距与字号微调 */
+        @media (max-width: 768px) {{
+            .block-container {{
+                padding-left: 0.9rem;
+                padding-right: 0.9rem;
+                padding-top: 2.8rem;
+            }}
+            [data-testid="stMetric"] {{
+                padding: 12px 14px;
+            }}
+            [data-testid="stMetricValue"],
+            [data-testid="stMetricValue"] * {{
+                font-size: 1.5rem;
+            }}
+            .stTabs [data-baseweb="tab"] {{
+                padding: 8px 10px;
+                font-size: 0.86rem;
+            }}
         }}
         </style>
         """,
@@ -152,7 +292,34 @@ def apply_custom_theme(bg: str, sidebar: str, accent: str, text: str) -> dict[st
         "heading": heading,
         "accent": accent,
         "secondary": secondary,
+        "border": border,
+        "muted_text": muted_text,
     }
+
+
+def style_axis(ax, palette: dict[str, str], grid_axis: str = "y") -> None:
+    ax.set_facecolor(palette["plot_bg"])
+    ax.tick_params(colors=palette["text"], labelsize=9)
+    ax.xaxis.label.set_color(palette["text"])
+    ax.yaxis.label.set_color(palette["text"])
+    ax.xaxis.label.set_fontsize(9.5)
+    ax.yaxis.label.set_fontsize(9.5)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color(palette["border"])
+    ax.spines["bottom"].set_color(palette["border"])
+    ax.grid(axis=grid_axis, linestyle="--", linewidth=0.7, alpha=0.35, color=palette["secondary"])
+    ax.set_axisbelow(True)
+
+
+def format_metric(value: object, spec: str, suffix: str = "") -> str:
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return "—"
+    if pd.isna(num):
+        return "—"
+    return f"{num:{spec}}{suffix}"
 
 
 def resolve_db_path() -> Path | None:
@@ -250,7 +417,7 @@ palette = apply_custom_theme(bg_color, sidebar_color, accent_color, text_color)
 
 db_path = resolve_db_path()
 if db_path is None:
-    st.error("Could not find `analytics.db`. Run `build_db.py` first.")
+    st.error("Could not find `analytics.db`. Run `build.py` first.")
     st.stop()
 
 raw_df = load_sqlite_metrics(str(db_path))
@@ -292,16 +459,17 @@ if filtered.empty:
 
 focus_sub = filtered[filtered["state"] == focus_state].sort_values("year")
 latest_row = focus_sub.iloc[-1] if not focus_sub.empty else filtered.sort_values("year").iloc[-1]
+display_state = latest_row["state"]
 
 c1, c2, c3, c4 = st.columns(4)
-c1.metric(f"{focus_state} Productivity Index", f"{latest_row['prod_index']:.1f}")
-c2.metric(f"{focus_state} Real Mean Wage (RM)", f"{latest_row['wages_mean_real']:.1f}")
-c3.metric("Wage–Productivity Gap (pts)", f"{latest_row['gap_mean_index']:+.1f}")
+c1.metric(f"{display_state} Productivity Index", format_metric(latest_row.get("prod_index"), ".1f"))
+c2.metric(f"{display_state} Real Mean Wage (RM)", format_metric(latest_row.get("wages_mean_real"), ".1f"))
+c3.metric("Wage–Productivity Gap (pts)", format_metric(latest_row.get("gap_mean_index"), "+.1f"))
 if "alignment_score_pct" in latest_row and pd.notna(latest_row["alignment_score_pct"]):
     score = float(latest_row["alignment_score_pct"])
     c4.metric("FE Alignment Score", f"{score:+.1f}%", classify_alignment(score))
 else:
-    c4.metric("Prod / Mean Wage Ratio", f"{latest_row['prod_to_mean_wage']:.2f}")
+    c4.metric("Prod / Mean Wage Ratio", format_metric(latest_row.get("prod_to_mean_wage"), ".2f"))
 
 tab_overview, tab_model, tab_support = st.tabs(
     ["Overview & Indexed Trends", "Model Validation & Rankings", "Departmental Decision Support"]
@@ -311,36 +479,43 @@ with tab_overview:
     st.subheader(f"{focus_state}: Indexed Productivity vs. Real Wages")
     if not focus_sub.empty:
         fig, ax = plt.subplots(figsize=(9, 4.2))
-        fig.patch.set_facecolor(palette["bg"])
-        ax.set_facecolor(palette["plot_bg"])
-        ax.plot(focus_sub["year"], focus_sub["prod_index"], marker="o", color=palette["heading"], linewidth=2.2, label="Productivity Index")
-        ax.plot(focus_sub["year"], focus_sub["mean_wage_index"], marker="s", color=palette["accent"], linewidth=2.2, label="Real Mean Wage Index")
-        ax.plot(focus_sub["year"], focus_sub["median_wage_index"], marker="^", linestyle="--", color=palette["secondary"], linewidth=1.8, label="Real Median Wage Index")
-        ax.axhline(100, color=palette["text"], linewidth=0.8, alpha=0.5)
+        fig.patch.set_facecolor("#FFFFFF")
+        style_axis(ax, palette, grid_axis="y")
+        ax.plot(
+            focus_sub["year"], focus_sub["prod_index"],
+            marker="o", markersize=5.5, markeredgecolor="#FFFFFF", markeredgewidth=0.8,
+            color=palette["heading"], linewidth=2.3, label="Productivity Index",
+        )
+        ax.plot(
+            focus_sub["year"], focus_sub["mean_wage_index"],
+            marker="s", markersize=5.2, markeredgecolor="#FFFFFF", markeredgewidth=0.8,
+            color=palette["accent"], linewidth=2.3, label="Real Mean Wage Index",
+        )
+        ax.plot(
+            focus_sub["year"], focus_sub["median_wage_index"],
+            marker="^", markersize=5.2, markeredgecolor="#FFFFFF", markeredgewidth=0.8,
+            linestyle="--", color=palette["secondary"], linewidth=1.9, label="Real Median Wage Index",
+        )
+        ax.axhline(100, color=palette["text"], linewidth=0.9, alpha=0.45)
+        ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
         ax.set_ylabel(f"Index ({BASE_YEAR} = 100)")
-        ax.tick_params(colors=palette["text"])
-        ax.yaxis.label.set_color(palette["text"])
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.legend(frameon=False)
-        ax.grid(axis="y", alpha=0.25, color=palette["secondary"])
+        ax.legend(frameon=False, labelcolor=palette["text"], fontsize=9)
+        fig.tight_layout(pad=1.2)
         st.pyplot(fig, width="stretch")
         plt.close(fig)
+    else:
+        st.info(f"Select **{focus_state}** in **Compare States** to view its trend line.")
 
     latest_yr_df = filtered[filtered["year"] == filtered["year"].max()].sort_values("gap_mean_index")
     st.subheader(f"Wage–Productivity Gap ({int(filtered['year'].max())})")
     fig2, ax2 = plt.subplots(figsize=(9, 4.8))
-    fig2.patch.set_facecolor(palette["bg"])
-    ax2.set_facecolor(palette["plot_bg"])
+    fig2.patch.set_facecolor("#FFFFFF")
+    style_axis(ax2, palette, grid_axis="x")
     colors = [palette["heading"] if v > 0 else palette["secondary"] for v in latest_yr_df["gap_mean_index"]]
-    ax2.barh(latest_yr_df["state"], latest_yr_df["gap_mean_index"], color=colors)
-    ax2.axvline(0, color=palette["text"], linewidth=0.9)
+    ax2.barh(latest_yr_df["state"], latest_yr_df["gap_mean_index"], color=colors, height=0.68, alpha=0.93)
+    ax2.axvline(0, color=palette["text"], linewidth=0.9, alpha=0.7)
     ax2.set_xlabel("Productivity Index − Real Mean Wage Index (pts)")
-    ax2.tick_params(colors=palette["text"])
-    ax2.xaxis.label.set_color(palette["text"])
-    ax2.spines["top"].set_visible(False)
-    ax2.spines["right"].set_visible(False)
-    ax2.grid(axis="x", alpha=0.25, color=palette["secondary"])
+    fig2.tight_layout(pad=1.2)
     st.pyplot(fig2, width="stretch")
     plt.close(fig2)
 
@@ -349,10 +524,13 @@ with tab_model:
     ho = metrics_json.get("holdout_validation", {})
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("FE Beta (ln wage ~ ln prod)", f"{fe_mean.get('beta', float('nan')):.4f}")
-    m2.metric("Within R²", f"{fe_mean.get('r2_within', float('nan')):.4f}")
-    m3.metric("Holdout RMSE (RM)", f"{ho.get('rmse_rm', float('nan')):.1f}")
-    m4.metric("Holdout MAPE (%)", f"{ho.get('mape_pct', float('nan')):.2f}%")
+    m1.metric("FE Beta (ln wage ~ ln prod)", format_metric(fe_mean.get("beta"), ".4f"))
+    m2.metric("Within R²", format_metric(fe_mean.get("r2_within"), ".4f"))
+    m3.metric("Holdout RMSE (RM)", format_metric(ho.get("rmse_rm"), ".1f"))
+    m4.metric("Holdout MAPE (%)", format_metric(ho.get("mape_pct"), ".2f", "%"))
+
+    if not metrics_json:
+        st.info("Model output files were not found in `outputs/`. Run `model.py` and push `outputs/` to your repository to populate validation metrics.")
 
     if "alignment_score_pct" in filtered.columns:
         rank_yr = filtered[filtered["year"] == filtered["year"].max()][
@@ -371,32 +549,30 @@ with tab_model:
     if holdout_df is not None and not holdout_df.empty:
         st.subheader("Hold-Out Actual vs. Predicted (2023–2025)")
         fig3, ax3 = plt.subplots(figsize=(6.5, 4.8))
-        fig3.patch.set_facecolor(palette["bg"])
-        ax3.set_facecolor(palette["plot_bg"])
+        fig3.patch.set_facecolor("#FFFFFF")
+        style_axis(ax3, palette, grid_axis="both")
         min_v = float(min(holdout_df["wages_mean_real"].min(), holdout_df["pred_mean_wage_rm"].min())) * 0.95
         max_v = float(max(holdout_df["wages_mean_real"].max(), holdout_df["pred_mean_wage_rm"].max())) * 1.05
-        ax3.plot([min_v, max_v], [min_v, max_v], linestyle="--", color=palette["heading"], label="45° Parity")
-        ax3.scatter(holdout_df["wages_mean_real"], holdout_df["pred_mean_wage_rm"], color=palette["accent"], alpha=0.85, label="All States")
+        ax3.plot([min_v, max_v], [min_v, max_v], linestyle="--", color=palette["heading"], linewidth=1.5, label="45° Parity")
+        ax3.scatter(
+            holdout_df["wages_mean_real"], holdout_df["pred_mean_wage_rm"],
+            color=palette["accent"], alpha=0.82, edgecolors="#FFFFFF", linewidths=0.6, s=46, label="All States",
+        )
         ho_focus = holdout_df[holdout_df["state"] == focus_state]
         if not ho_focus.empty:
             ax3.scatter(
                 ho_focus["wages_mean_real"],
                 ho_focus["pred_mean_wage_rm"],
-                s=90,
+                s=105,
                 facecolors="none",
                 edgecolors=palette["text"],
-                linewidths=1.8,
+                linewidths=1.9,
                 label=focus_state,
             )
         ax3.set_xlabel("Actual Real Mean Wage (RM)")
         ax3.set_ylabel("Predicted Real Mean Wage (RM)")
-        ax3.tick_params(colors=palette["text"])
-        ax3.xaxis.label.set_color(palette["text"])
-        ax3.yaxis.label.set_color(palette["text"])
-        ax3.spines["top"].set_visible(False)
-        ax3.spines["right"].set_visible(False)
-        ax3.legend(frameon=False)
-        ax3.grid(alpha=0.25, color=palette["secondary"])
+        ax3.legend(frameon=False, labelcolor=palette["text"], fontsize=9)
+        fig3.tight_layout(pad=1.2)
         st.pyplot(fig3, width="stretch")
         plt.close(fig3)
 
