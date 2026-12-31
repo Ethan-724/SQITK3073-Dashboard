@@ -69,6 +69,59 @@ THEME_PRESETS = {
     },
 }
 
+DARK_THEME_PRESETS = {
+    "Blue": {
+        "bg": "#0B1524",
+        "sidebar": "#101E33",
+        "card_bg": "#15253D",
+        "plot_bg": "#0F1D30",
+        "text": "#E6EEF8",
+        "heading": "#7CC0FF",
+        "accent": "#3B9AE1",
+        "secondary": "#5B8FB9",
+    },
+    "Pink": {
+        "bg": "#1A0E16",
+        "sidebar": "#261420",
+        "card_bg": "#2D1826",
+        "plot_bg": "#21111C",
+        "text": "#FCE7F3",
+        "heading": "#F48FB1",
+        "accent": "#EC407A",
+        "secondary": "#BA6B89",
+    },
+    "Mint": {
+        "bg": "#0B1B17",
+        "sidebar": "#112621",
+        "card_bg": "#163029",
+        "plot_bg": "#0F221D",
+        "text": "#E6F7F2",
+        "heading": "#5EEAD4",
+        "accent": "#1AB394",
+        "secondary": "#4CA390",
+    },
+    "Lavender": {
+        "bg": "#141022",
+        "sidebar": "#1E1833",
+        "card_bg": "#251E3F",
+        "plot_bg": "#19142B",
+        "text": "#EDE9FE",
+        "heading": "#C4B5FD",
+        "accent": "#8B5CF6",
+        "secondary": "#9484C9",
+    },
+    "Slate": {
+        "bg": "#0F172A",
+        "sidebar": "#162032",
+        "card_bg": "#1E293B",
+        "plot_bg": "#141D2E",
+        "text": "#E2E8F0",
+        "heading": "#CBD5E1",
+        "accent": "#64748B",
+        "secondary": "#94A3B8",
+    },
+}
+
 st.set_page_config(
     page_title="SQITK 3073 — Wage & Productivity Dashboard",
     layout="wide",
@@ -99,102 +152,176 @@ def darken_hex(hex_color: str, factor: float = 0.75) -> str:
     return rgb_to_hex((r * factor, g * factor, b * factor))
 
 
-def apply_custom_theme(bg: str, sidebar: str, accent: str, text: str) -> dict[str, str]:
-    heading = darken_hex(accent, 0.72)
-    accent_hover = darken_hex(accent, 0.85)
-    border = blend_hex(accent, "#FFFFFF", 0.72)
-    plot_bg = blend_hex(bg, "#FFFFFF", 0.55)
-    secondary = blend_hex(accent, "#FFFFFF", 0.55)
-    muted_text = blend_hex(text, "#FFFFFF", 0.28)
-    soft_hover = blend_hex(accent, "#FFFFFF", 0.90)
-    shadow_rgb = hex_to_rgb(heading)
+def apply_custom_theme(
+    bg: str, sidebar: str, accent: str, text: str, mode: str
+) -> dict[str, str]:
+    if mode == "Dark":
+        color_scheme = "dark"
+        card_bg = blend_hex(bg, "#FFFFFF", 0.07)
+        plot_bg = blend_hex(bg, "#FFFFFF", 0.04)
+        input_bg = card_bg
+        heading = blend_hex(accent, "#FFFFFF", 0.40)
+        accent_hover = blend_hex(accent, "#FFFFFF", 0.16)
+        border = blend_hex(bg, "#FFFFFF", 0.16)
+        secondary = blend_hex(accent, "#CBD5E1", 0.45)
+        muted_text = blend_hex(text, bg, 0.30)
+        code_bg = blend_hex(bg, "#FFFFFF", 0.10)
+        hover_bg = blend_hex(accent, bg, 0.78)
+        tab_selected_bg = blend_hex(card_bg, "#FFFFFF", 0.04)
+        shadow_rgba = "rgba(0, 0, 0, 0.35)"
+        shadow_hover_rgba = "rgba(0, 0, 0, 0.48)"
+        delta_bg = "#153A2B"
+        delta_text = "#7EE2A8"
+        marker_edge = card_bg
+    else:
+        color_scheme = "light"
+        card_bg = "#FFFFFF"
+        plot_bg = blend_hex(bg, "#FFFFFF", 0.55)
+        input_bg = "#FFFFFF"
+        heading = darken_hex(accent, 0.72)
+        accent_hover = darken_hex(accent, 0.85)
+        border = blend_hex(accent, "#FFFFFF", 0.72)
+        secondary = blend_hex(accent, "#FFFFFF", 0.55)
+        muted_text = blend_hex(text, "#FFFFFF", 0.28)
+        code_bg = blend_hex(accent, "#FFFFFF", 0.88)
+        hover_bg = blend_hex(accent, "#FFFFFF", 0.90)
+        tab_selected_bg = "rgba(255, 255, 255, 0.65)"
+        hr, hg, hb = hex_to_rgb(heading)
+        shadow_rgba = f"rgba({hr}, {hg}, {hb}, 0.06)"
+        shadow_hover_rgba = f"rgba({hr}, {hg}, {hb}, 0.10)"
+        delta_bg = "#E6F4EA"
+        delta_text = "#137333"
+        marker_edge = "#FFFFFF"
 
     st.markdown(
         f"""
         <style>
         :root, .stApp {{
-            color-scheme: light;
+            color-scheme: {color_scheme};
         }}
         .stApp, [data-testid="stAppViewContainer"] {{
             background-color: {bg};
             color: {text};
         }}
-        /* 顶栏与手机端折叠按钮，消除深色模式黑条 */
+        /* 顶栏与工具栏图标（修复 Dark 模式下 Share 文字隐形） */
         [data-testid="stHeader"] {{
-            background-color: {bg};
+            background-color: {bg} !important;
             border-bottom: 1px solid {border};
         }}
         [data-testid="stHeader"] button,
         [data-testid="stHeader"] a,
+        [data-testid="stHeader"] span,
+        [data-testid="stHeader"] svg,
         [data-testid="collapsedControl"] {{
-            color: {heading};
+            color: {heading} !important;
+            fill: {heading} !important;
         }}
         .block-container {{
             padding-top: 2.2rem;
             padding-bottom: 2.5rem;
         }}
-        /* 锁住正文、说明和标签颜色，防止深色模式变成白字 */
+        /* 正文、说明、行内代码标签与单选框标签 */
         .stApp p, .stApp li, .stApp label,
         [data-testid="stMarkdownContainer"],
         [data-testid="stCaptionContainer"],
         [data-testid="stCaptionContainer"] p,
-        [data-testid="stWidgetLabel"] p {{
-            color: {text};
+        [data-testid="stWidgetLabel"] p,
+        [data-testid="stRadio"] label,
+        [data-testid="stRadio"] p {{
+            color: {text} !important;
+        }}
+        .stApp code {{
+            background-color: {code_bg} !important;
+            color: {heading} !important;
+            border: 1px solid {border};
+            border-radius: 5px;
+            padding: 1px 6px;
         }}
         h1, h2, h3 {{
-            color: {heading};
+            color: {heading} !important;
             letter-spacing: -0.015em;
         }}
-        /* 侧边栏与下拉控件 */
+        /* 提示框（st.info / st.warning）高对比兼容 */
+        [data-testid="stAlert"] {{
+            background-color: {card_bg} !important;
+            border: 1px solid {border} !important;
+        }}
+        [data-testid="stAlert"] p {{
+            color: {text} !important;
+        }}
+        /* 侧边栏、下拉框与多选标签 */
         [data-testid="stSidebar"] {{
-            background-color: {sidebar};
+            background-color: {sidebar} !important;
             border-right: 1px solid {border};
         }}
         [data-testid="stSidebar"] h1,
         [data-testid="stSidebar"] h2,
         [data-testid="stSidebar"] h3 {{
-            color: {heading};
+            color: {heading} !important;
         }}
-        [data-testid="stSidebar"] [data-baseweb="select"] > div {{
-            background-color: #FFFFFF;
-            border-color: {border};
+        [data-testid="stSidebar"] [data-baseweb="select"] > div,
+        [data-testid="stSidebar"] [data-baseweb="select"] > div > div {{
+            background-color: {input_bg} !important;
+            border-color: {border} !important;
+            color: {text} !important;
         }}
         [data-testid="stSidebar"] [data-baseweb="select"] span,
-        [data-testid="stSidebar"] [data-baseweb="select"] div {{
-            color: {text};
+        [data-testid="stSidebar"] [data-baseweb="select"] input,
+        [data-testid="stSidebar"] [data-baseweb="select"] svg {{
+            color: {text} !important;
+            fill: {text} !important;
         }}
-        [data-testid="stSidebar"] [data-baseweb="tag"] {{
-            background-color: {accent};
+        [data-testid="stSidebar"] [data-baseweb="tag"],
+        [data-baseweb="tag"] {{
+            background-color: {accent} !important;
+            border-radius: 6px !important;
         }}
-        [data-testid="stSidebar"] [data-baseweb="tag"] span,
-        [data-testid="stSidebar"] [data-baseweb="tag"] svg {{
-            color: #FFFFFF;
+        [data-testid="stSidebar"] [data-baseweb="tag"] *,
+        [data-baseweb="tag"] * {{
+            color: #FFFFFF !important;
+            fill: #FFFFFF !important;
         }}
-        [data-baseweb="popover"] ul,
-        [data-baseweb="menu"] {{
-            background-color: #FFFFFF;
-            color: {text};
+        [data-baseweb="popover"] > div,
+        [data-baseweb="menu"],
+        [role="listbox"] {{
+            background-color: {input_bg} !important;
+            color: {text} !important;
+            border: 1px solid {border} !important;
         }}
-        [data-baseweb="menu"] li {{
-            color: {text};
+        [data-baseweb="menu"] li,
+        [role="option"] {{
+            background-color: {input_bg} !important;
+            color: {text} !important;
         }}
-        [data-baseweb="menu"] li:hover {{
-            background-color: {bg};
+        [data-baseweb="menu"] li:hover,
+        [role="option"]:hover {{
+            background-color: {hover_bg} !important;
         }}
-        /* 指标卡片美化 + 强制标签高对比可读 */
+        /* 滑块圆点与刻度文字 */
+        [data-testid="stSlider"] [role="slider"] {{
+            background-color: {accent} !important;
+        }}
+        [data-testid="stSliderThumbValue"] {{
+            color: {heading} !important;
+        }}
+        [data-testid="stTickBarMin"],
+        [data-testid="stTickBarMax"] {{
+            color: {muted_text} !important;
+        }}
+        /* 指标卡片与 Delta 小胶囊 */
         [data-testid="stMetric"] {{
-            background-color: #FFFFFF;
-            border: 1px solid {border};
-            border-top: 3px solid {accent};
+            background-color: {card_bg} !important;
+            border: 1px solid {border} !important;
+            border-top: 3px solid {accent} !important;
             border-radius: 12px;
             padding: 14px 18px;
-            box-shadow: 0 2px 10px rgba({shadow_rgb[0]}, {shadow_rgb[1]}, {shadow_rgb[2]}, 0.06);
+            box-shadow: 0 2px 10px {shadow_rgba};
             transition: transform 0.15s ease, box-shadow 0.15s ease;
             height: 100%;
         }}
         [data-testid="stMetric"]:hover {{
             transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba({shadow_rgb[0]}, {shadow_rgb[1]}, {shadow_rgb[2]}, 0.10);
+            box-shadow: 0 6px 16px {shadow_hover_rgba};
         }}
         [data-testid="stMetricLabel"],
         [data-testid="stMetricLabel"] *,
@@ -209,7 +336,19 @@ def apply_custom_theme(bg: str, sidebar: str, accent: str, text: str) -> dict[st
             font-weight: 700;
             font-variant-numeric: tabular-nums;
         }}
-        /* Tabs 美化 + 替换默认红色下划线 */
+        [data-testid="stMetricDelta"] {{
+            background-color: {delta_bg} !important;
+            padding: 3px 10px;
+            border-radius: 999px;
+            width: fit-content;
+            margin-top: 4px;
+        }}
+        [data-testid="stMetricDelta"] *,
+        [data-testid="stMetricDelta"] svg {{
+            color: {delta_text} !important;
+            fill: {delta_text} !important;
+        }}
+        /* Tabs（强行替换默认红色下划线） */
         .stTabs [data-baseweb="tab-list"] {{
             gap: 6px;
             border-bottom: 1px solid {border};
@@ -217,7 +356,7 @@ def apply_custom_theme(bg: str, sidebar: str, accent: str, text: str) -> dict[st
         }}
         .stTabs [data-baseweb="tab"] {{
             background-color: transparent;
-            color: {muted_text};
+            color: {muted_text} !important;
             font-weight: 500;
             padding: 10px 14px;
             border-radius: 8px 8px 0 0;
@@ -227,28 +366,29 @@ def apply_custom_theme(bg: str, sidebar: str, accent: str, text: str) -> dict[st
             color: inherit !important;
         }}
         .stTabs [data-baseweb="tab"]:hover {{
-            color: {heading};
-            background-color: {soft_hover};
+            color: {heading} !important;
+            background-color: {hover_bg};
         }}
         .stTabs [data-baseweb="tab"][aria-selected="true"] {{
             color: {heading} !important;
             font-weight: 700;
-            background-color: rgba(255, 255, 255, 0.6);
+            background-color: {tab_selected_bg};
         }}
         .stTabs [data-baseweb="tab-highlight"] {{
             background-color: {accent} !important;
-            height: 3px;
+            background: {accent} !important;
+            height: 3px !important;
         }}
         .stTabs [data-baseweb="tab-border"] {{
-            background-color: {border};
+            background-color: {border} !important;
         }}
-        /* 按钮美化 + 锁住白字 */
+        /* 按钮 */
         .stDownloadButton > button,
         .stButton > button {{
-            background-color: {accent};
+            background-color: {accent} !important;
             border: none;
             border-radius: 8px;
-            box-shadow: 0 2px 6px rgba({shadow_rgb[0]}, {shadow_rgb[1]}, {shadow_rgb[2]}, 0.16);
+            box-shadow: 0 2px 6px {shadow_rgba};
             transition: background-color 0.15s ease, transform 0.15s ease;
         }}
         .stDownloadButton > button,
@@ -259,10 +399,10 @@ def apply_custom_theme(bg: str, sidebar: str, accent: str, text: str) -> dict[st
         }}
         .stDownloadButton > button:hover,
         .stButton > button:hover {{
-            background-color: {accent_hover};
+            background-color: {accent_hover} !important;
             transform: translateY(-1px);
         }}
-        /* 手机端间距与字号微调 */
+        /* 手机端间距与字号 */
         @media (max-width: 768px) {{
             .block-container {{
                 padding-left: 0.9rem;
@@ -287,6 +427,7 @@ def apply_custom_theme(bg: str, sidebar: str, accent: str, text: str) -> dict[st
     )
     return {
         "bg": bg,
+        "card_bg": card_bg,
         "plot_bg": plot_bg,
         "text": text,
         "heading": heading,
@@ -294,6 +435,7 @@ def apply_custom_theme(bg: str, sidebar: str, accent: str, text: str) -> dict[st
         "secondary": secondary,
         "border": border,
         "muted_text": muted_text,
+        "marker_edge": marker_edge,
     }
 
 
@@ -398,11 +540,13 @@ def classify_alignment(score_pct: float) -> str:
 
 # Sidebar appearance controls (initialized before applying CSS)
 st.sidebar.header("Appearance")
+display_mode = st.sidebar.radio("Display Mode", ["Light", "Dark"], horizontal=True, index=0)
 preset_name = st.sidebar.selectbox("Color Preset", list(THEME_PRESETS.keys()), index=0)
-preset = THEME_PRESETS[preset_name]
+preset = (DARK_THEME_PRESETS if display_mode == "Dark" else THEME_PRESETS)[preset_name]
 
-if st.session_state.get("_last_preset") != preset_name:
-    st.session_state["_last_preset"] = preset_name
+theme_key = (display_mode, preset_name)
+if st.session_state.get("_last_theme_key") != theme_key:
+    st.session_state["_last_theme_key"] = theme_key
     st.session_state["theme_accent"] = preset["accent"]
     st.session_state["theme_bg"] = preset["bg"]
     st.session_state["theme_sidebar"] = preset["sidebar"]
@@ -413,11 +557,11 @@ bg_color = st.sidebar.color_picker("Background Color", key="theme_bg")
 sidebar_color = st.sidebar.color_picker("Sidebar Color", key="theme_sidebar")
 text_color = st.sidebar.color_picker("Text Color", key="theme_text")
 
-palette = apply_custom_theme(bg_color, sidebar_color, accent_color, text_color)
+palette = apply_custom_theme(bg_color, sidebar_color, accent_color, text_color, display_mode)
 
 db_path = resolve_db_path()
 if db_path is None:
-    st.error("Could not find `analytics.db`. Run `build.py` first.")
+    st.error("Could not find `analytics.db`. Run `build_db.py` first.")
     st.stop()
 
 raw_df = load_sqlite_metrics(str(db_path))
@@ -479,21 +623,21 @@ with tab_overview:
     st.subheader(f"{focus_state}: Indexed Productivity vs. Real Wages")
     if not focus_sub.empty:
         fig, ax = plt.subplots(figsize=(9, 4.2))
-        fig.patch.set_facecolor("#FFFFFF")
+        fig.patch.set_facecolor(palette["card_bg"])
         style_axis(ax, palette, grid_axis="y")
         ax.plot(
             focus_sub["year"], focus_sub["prod_index"],
-            marker="o", markersize=5.5, markeredgecolor="#FFFFFF", markeredgewidth=0.8,
+            marker="o", markersize=5.5, markeredgecolor=palette["marker_edge"], markeredgewidth=0.8,
             color=palette["heading"], linewidth=2.3, label="Productivity Index",
         )
         ax.plot(
             focus_sub["year"], focus_sub["mean_wage_index"],
-            marker="s", markersize=5.2, markeredgecolor="#FFFFFF", markeredgewidth=0.8,
+            marker="s", markersize=5.2, markeredgecolor=palette["marker_edge"], markeredgewidth=0.8,
             color=palette["accent"], linewidth=2.3, label="Real Mean Wage Index",
         )
         ax.plot(
             focus_sub["year"], focus_sub["median_wage_index"],
-            marker="^", markersize=5.2, markeredgecolor="#FFFFFF", markeredgewidth=0.8,
+            marker="^", markersize=5.2, markeredgecolor=palette["marker_edge"], markeredgewidth=0.8,
             linestyle="--", color=palette["secondary"], linewidth=1.9, label="Real Median Wage Index",
         )
         ax.axhline(100, color=palette["text"], linewidth=0.9, alpha=0.45)
@@ -509,7 +653,7 @@ with tab_overview:
     latest_yr_df = filtered[filtered["year"] == filtered["year"].max()].sort_values("gap_mean_index")
     st.subheader(f"Wage–Productivity Gap ({int(filtered['year'].max())})")
     fig2, ax2 = plt.subplots(figsize=(9, 4.8))
-    fig2.patch.set_facecolor("#FFFFFF")
+    fig2.patch.set_facecolor(palette["card_bg"])
     style_axis(ax2, palette, grid_axis="x")
     colors = [palette["heading"] if v > 0 else palette["secondary"] for v in latest_yr_df["gap_mean_index"]]
     ax2.barh(latest_yr_df["state"], latest_yr_df["gap_mean_index"], color=colors, height=0.68, alpha=0.93)
@@ -549,14 +693,14 @@ with tab_model:
     if holdout_df is not None and not holdout_df.empty:
         st.subheader("Hold-Out Actual vs. Predicted (2023–2025)")
         fig3, ax3 = plt.subplots(figsize=(6.5, 4.8))
-        fig3.patch.set_facecolor("#FFFFFF")
+        fig3.patch.set_facecolor(palette["card_bg"])
         style_axis(ax3, palette, grid_axis="both")
         min_v = float(min(holdout_df["wages_mean_real"].min(), holdout_df["pred_mean_wage_rm"].min())) * 0.95
         max_v = float(max(holdout_df["wages_mean_real"].max(), holdout_df["pred_mean_wage_rm"].max())) * 1.05
         ax3.plot([min_v, max_v], [min_v, max_v], linestyle="--", color=palette["heading"], linewidth=1.5, label="45° Parity")
         ax3.scatter(
             holdout_df["wages_mean_real"], holdout_df["pred_mean_wage_rm"],
-            color=palette["accent"], alpha=0.82, edgecolors="#FFFFFF", linewidths=0.6, s=46, label="All States",
+            color=palette["accent"], alpha=0.82, edgecolors=palette["marker_edge"], linewidths=0.6, s=46, label="All States",
         )
         ho_focus = holdout_df[holdout_df["state"] == focus_state]
         if not ho_focus.empty:
